@@ -27,25 +27,28 @@ function tughra(name) { // 640 × 420
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function draw(d) {
   const W = 1200, H = 1900, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
-  const txt = Object.values(d).flat(3).join("") + "預計可活夜奧斯曼帝國編年史第二十人擅長弱點隨身物、0123456789";
-  try { await Promise.race([Promise.all([document.fonts.load('900 60px "Noto Serif TC"', txt), document.fonts.load('700 30px "LXGW WenKai TC"', txt)]), new Promise(r => setTimeout(r, 5000))]); } catch (e) {}
+  const txt = Object.values(d).flat(3).join("") + "0123456789";
+  const HF = { ja: '"Noto Serif JP"', ko: '"Noto Serif KR"', en: '"Cormorant Garamond"' }[d.lang] || '"Noto Serif TC"', TF = { ja: '"Klee One"', ko: '"Gowun Batang"', en: '"Cormorant Garamond"' }[d.lang] || '"LXGW WenKai TC"', up = d.lang === "en" ? 1.12 : 1;
+  try { await Promise.race([Promise.resolve(window.TEXT.fontReady).then(() => Promise.all([document.fonts.load(`900 60px ${HF}`, txt), document.fonts.load(`700 30px ${TF}`, txt), document.fonts.load('900 60px "Noto Serif TC"', "0123456789")])), new Promise(r => setTimeout(r, 5000))]); } catch (e) {}
   const [im, fr, seal] = await Promise.all([load(`img/${d.img}.webp`), load("ui/edict.webp"), load("ui/seal.webp")]);
   const x0 = 190, y0 = 170, w = 820, h = 766, s = Math.max(w / im.width, h / im.height) * (d.wide ? 1 : 1), dw = im.width * s, dh = im.height * s;
   c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); c.drawImage(im, x0 + (w - dw) * (d.wide ? .54 : .5), y0 + (h - dh) * d.pos, dw, dh); c.restore(); c.drawImage(fr, 0, 0);
-  const F = z => c.font = `900 ${z}px "Noto Serif TC","Noto Serif CJK TC",serif`, K = z => c.font = `700 ${z}px "LXGW WenKai TC","Noto Serif TC","Noto Serif CJK TC",serif`;
+  const F = z => c.font = `900 ${z}px ${HF},"Noto Serif TC","Noto Serif CJK TC",serif`, K = z => c.font = `700 ${z * up}px ${TF},"Noto Serif TC","Noto Serif CJK TC",serif`;
   const gold = (y, z) => { const g = c.createLinearGradient(0, y, 0, y + z); g.addColorStop(0, "#c8922c"); g.addColorStop(.35, "#8a5312"); g.addColorStop(.55, "#e6b850"); g.addColorStop(1, "#7a4508"); return g; };
   // 花押：青金石底、金邊
   c.save(); c.translate(574, 1040); c.scale(.69, .69); const P = tughra(d.name).map(p => new Path2D(p));
   c.lineJoin = "round"; c.strokeStyle = gold(0, 380); c.lineWidth = 9; P.forEach(p => c.stroke(p)); c.fillStyle = "#1b2191"; P.forEach(p => c.fill(p)); c.restore();
   c.textBaseline = "alphabetic"; c.fillStyle = "#1a1c6e"; let z = 104; F(z); while (c.measureText(d.name).width > 330 && z > 38) F(z -= 4); c.fillText(d.name, 196, 1140);
-  K(36); c.fillStyle = "#a3122c"; c.fillText(d.title, 200, 1196);
-  K(38); c.fillStyle = "#3a1d12"; c.fillText("預計可活", 200, 1318); let x = 200 + c.measureText("預計可活").width + 16; F(124); c.fillStyle = "#b0132f"; c.fillText(d.nights, x, 1334); x += c.measureText(d.nights).width + 14; K(38); c.fillStyle = "#3a1d12"; c.fillText("夜", x, 1318);
+  let tz = 36; K(tz); while (c.measureText(d.title).width > 380 && tz > 22) K(--tz); c.fillStyle = "#a3122c"; c.fillText(d.title, 200, 1196);
+  K(38); c.fillStyle = "#3a1d12"; c.fillText(d.pre, 200, 1318); let x = 200 + c.measureText(d.pre).width + 16; c.font = `900 ${d.lang === "en" ? 108 : 124}px "Noto Serif TC","Noto Serif CJK TC",serif`; c.fillStyle = "#b0132f"; c.fillText(d.nights, x, 1334); x += c.measureText(d.nights).width + 14; K(38); c.fillStyle = "#3a1d12"; c.fillText(d.post, x, 1318);
   c.fillStyle = gold(1366, 5); c.fillRect(196, 1366, 808, 4); c.fillRect(196, 1373, 808, 1.5);
-  d.rows.forEach(([k, v], i) => { K(33); c.fillStyle = "#a3122c"; c.fillText(k, 200, 1426 + i * 50); c.fillStyle = "#2b1710"; let q = 34; K(q); while (c.measureText(v).width > 470 && q > 22) K(--q); c.fillText(v, 318, 1426 + i * 50); });
+  K(33); const lx = Math.max(318, 218 + Math.max(...d.rows.map(r => c.measureText(r[0]).width)));
+  d.rows.forEach(([k, v], i) => { K(33); c.fillStyle = "#a3122c"; c.fillText(k, 200, 1426 + i * 50); c.fillStyle = "#2b1710"; const room = 772 - lx, wide = s => c.measureText(s).width; let q = 34; K(q); while (wide(v) > room && q > 27) K(--q); if (wide(v) <= room) return c.fillText(v, lx, 1426 + i * 50);
+    const p = v.split(d.sep), a = []; let n = p.length - 1; while (n > 1 && wide(p.slice(0, n).join(d.sep) + d.sep) > room) n--; a.push(p.slice(0, n).join(d.sep) + d.sep.trimEnd(), p.slice(n).join(d.sep)); while (a.some(s => wide(s) > room) && q > 18) K(--q); a.forEach((s, j) => c.fillText(s, lx, 1426 + i * 50 + (i < 2 ? -13 : -3) + j * 29)); });
   const mx = 906, my = 1460, mr = 62, pt = (i, r) => [mx + Math.cos(-Math.PI / 2 + i * Math.PI / 3) * r, my + Math.sin(-Math.PI / 2 + i * Math.PI / 3) * r], poly = f => { c.beginPath(); d.stats.forEach((q, i) => c.lineTo(...pt(i, f(q)))); c.closePath(); };
   c.strokeStyle = "#8a5312"; [2, 4, 6].forEach(v => { c.lineWidth = v === 6 ? 3 : 1.2; poly(() => mr * v / 6); c.stroke(); }); poly(q => mr * q[1] / 6); c.fillStyle = "#1b2191"; c.globalAlpha = .85; c.fill(); c.globalAlpha = 1;
-  K(23); c.textAlign = "center"; c.fillStyle = "#3a1d12"; d.stats.forEach((q, i) => { const [a, b] = pt(i, mr + (i % 3 ? 38 : 20)); c.fillText(q[0] + q[1], a, b + 8); }); c.textAlign = "left";
-  c.fillStyle = "#1a1c6e"; const V = d.verdict.slice(0, 4); V.forEach((v, i) => { let q = 32; K(q); while (c.measureText(v).width > 640 && q > 22) K(--q); c.fillText(v, 200, 1602 + i * 45); });
+  K(d.lang === "zh" ? 23 : 20); c.textAlign = "center"; c.fillStyle = "#3a1d12"; d.stats.forEach((q, i) => { const [a, b] = pt(i, mr + (i % 3 ? 38 : 20)); c.fillText(q[0] + (d.lang === "zh" || d.lang === "ja" ? "" : " ") + q[1], a, b + 8); }); c.textAlign = "left";
+  c.fillStyle = "#1a1c6e"; const V = d.verdict.slice(0, 4); let vq = 32; K(vq); while (V.some(v => c.measureText(v).width > 640) && vq > 22) K(--vq); V.forEach((v, i) => { c.fillText(v, 200, 1602 + i * 45); });
   c.save(); c.translate(936, 1676); c.rotate(-.12); c.drawImage(seal, -106, -106, 212, 212); c.restore();
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
