@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十個名字｜奧斯曼四世</title>
+<meta name="claude:search" content="奧斯曼四世角色卡的創角網站，玩家在編年史第二十行寫下名字，挑選技能、弱點與隨身物，轉動黃金星盤配點，擲骰度過第一夜，最後得到火漆敕令與可以複製的人設。可隨時打開人物圖鑑，看十七位角色的介紹。滿版插畫、半透明玻璃介面，深藍與香檳金。">
+<meta property="og:title" content="第二十個名字｜奧斯曼四世">
+<meta property="og:description" content="史書上十九個名字已經劃掉，第二十行還空著。建立你的人設，看看能活幾夜。">
+<meta property="og:image" content="https://ningan98210-ship-it.github.io/osman/img/coverend.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><div id="art"></div><canvas id="dust" aria-hidden="true"></canvas></div>
+<div id="app">
+  <header id="bar">
+    <nav id="lamps" aria-label="創角進度"></nav>
+    <button id="people" class="ic" type="button" aria-label="人物介紹" title="人物介紹"><svg viewBox="0 0 24 24"><path d="M4 5.5C7 4 10 4.4 12 6.2 14 4.4 17 4 20 5.5V18.5C17 17 14 17.4 12 19.2 10 17.4 7 17 4 18.5ZM12 6.2V19.2"/></svg><span>人物</span></button>
+    <button id="music" class="ic" type="button" aria-pressed="false" aria-label="音樂" title="音樂"><svg viewBox="0 0 24 24"><path d="M9 18V6L19 4V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+    <button id="sfx" class="ic" type="button" aria-pressed="true" aria-label="音效" title="音效"><svg viewBox="0 0 24 24"><path d="M4 9.5V14.5H7.5L12 18.5V5.5L7.5 9.5ZM15.5 9C17 10.6 17 13.4 15.5 15M18 6.5C21 9.6 21 14.4 18 17.5"/></svg></button>
+  </header>
+  <main id="main"><div id="over"></div><section id="panel" tabindex="-1"></section></main>
+  <footer id="foot"></footer>
+</div>
+<div id="codex" role="dialog" aria-label="人物介紹" hidden></div>
+<div id="tray" hidden><div class="plate"></div><canvas id="dice" aria-hidden="true"></canvas><div id="call" role="status"></div></div>
+<div id="toast" role="status"></div>
+<audio id="bgm" src="open-the-cage.mp3" loop preload="none"></audio>
+<script src="text.zh.js"></script>
+<script src="story.zh.js"></script>
+<script src="three.min.js"></script>
+<script src="sound.js"></script>
+<script src="dice.js"></script>
+<script src="edict.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
